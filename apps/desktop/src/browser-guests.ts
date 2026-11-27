@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { app, session, type BrowserWindow, type Session, type WebContents } from 'electron'
 import type { DesktopBrowserLeaseId, DesktopBrowserOpenRequest, DesktopBrowserReservation } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
 import { DESKTOP_IPC } from './ipc.ts'
+import { installBrowserMediaPermissions } from './browser-media-permissions.ts'
 
 interface GuestLease {
   readonly owner: WebContents
@@ -139,8 +140,7 @@ export class DesktopBrowserGuests {
   }
 
   private configureSession(browserSession: Session): void {
-    browserSession.setPermissionRequestHandler((_contents, _permission, callback) => { callback(false) })
-    browserSession.setPermissionCheckHandler(() => false)
+    installBrowserMediaPermissions(browserSession)
     browserSession.setDevicePermissionHandler(() => false)
     browserSession.setDisplayMediaRequestHandler((_request, callback) => { callback({}) })
     browserSession.on('will-download', (event) => { event.preventDefault() })
